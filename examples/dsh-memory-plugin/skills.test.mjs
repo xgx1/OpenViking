@@ -25,9 +25,12 @@ test("the bundled skill stays readable without watching the installed package", 
       throw new Error("Path is outside the workspace filesystem");
     },
   };
+  // The provider binds environment files eagerly through ctx.inject; bundled skills never use them.
+  const environments = { define: () => () => {}, limits: { maxMessageBytes: 1024 * 1024 }, handle: name => name };
   const provider = new FileSystemSkillProvider({
     get: name => name === "fs" ? filesystem : undefined,
     logger: { warn() {} },
+    inject: (_deps, callback) => callback({ environments, effect() {} }),
   }, {
     signal: new AbortController().signal,
     invalidate() {},
